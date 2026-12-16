@@ -1,58 +1,378 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Medication Tracker - บันทึกการทานยา</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Prompt', sans-serif; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>บันทึกการทานยา — Medication Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background: linear-gradient(180deg, #f0fdfa 0%, #f8fafc 45%, #f1f5f9 100%);
+    }
+    .tap-btn {
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .tap-btn:active {
+      transform: scale(0.97);
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen">
+<body class="min-h-screen text-slate-800 pb-12">
+  <div class="max-w-xl mx-auto px-4 pt-5 sm:px-6 sm:pt-8">
 
-    <div class="max-w-xl mx-auto p-4 sm:p-6">
-        <!-- Header -->
-        <header class="bg-teal-600 text-white p-6 rounded-2xl shadow-md mb-6 flex justify-between items-center">
-            <div>
-                <h1 class="text-2xl font-semibold">💊 บันทึกการทานยา</h1>
-                <p class="text-teal-100 text-sm mt-1" id="current-date"></p>
+    <!-- Header Card -->
+    <header class="rounded-3xl bg-gradient-to-br from-teal-600 via-teal-600 to-cyan-700 text-white p-5 sm:p-6 shadow-lg shadow-teal-900/10 mb-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-medium bg-white/15 backdrop-blur-sm px-3 py-1 rounded-full text-teal-50">
+            <span>💊</span> ผู้ช่วยเตือนและจดการทานยา
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-bold mt-2.5 tracking-tight">บันทึกการทานยา</h1>
+          <p id="current-date" class="text-teal-100 text-sm mt-1"></p>
+        </div>
+        <button
+          type="button"
+          onclick="resetDailyStatus()"
+          class="tap-btn shrink-0 bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium px-3.5 py-2.5 rounded-2xl border border-white/20"
+        >
+          รีเซ็ตวันนี้
+        </button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-5 bg-black/15 rounded-2xl p-3.5">
+        <div class="flex items-center justify-between text-xs sm:text-sm mb-2">
+          <span class="text-teal-50 font-medium">ความคืบหน้าวันนี้</span>
+          <span id="progress-text" class="font-semibold text-white">0 / 0 รายการ (0%)</span>
+        </div>
+        <div class="w-full h-3 bg-white/20 rounded-full overflow-hidden">
+          <div
+            id="progress-bar"
+            class="h-full bg-gradient-to-r from-emerald-300 to-lime-200 rounded-full transition-all duration-300"
+            style="width: 0%"
+          ></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Add Medication Form -->
+    <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 mb-5">
+      <h2 class="text-base sm:text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
+        <span class="w-7 h-7 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-sm font-bold">+</span>
+        เพิ่มรายการยาหรือวิตามิน
+      </h2>
+
+      <form id="med-form" class="space-y-4">
+        <div>
+          <label for="med-name" class="block text-sm font-medium text-slate-700 mb-1.5">
+            ชื่อยา / วิตามิน <span class="text-rose-500">*</span>
+          </label>
+          <input
+            type="text"
+            id="med-name"
+            required
+            placeholder="เช่น พาราเซตามอล 500 มก., วิตามินซี"
+            class="w-full px-4 py-3 text-base rounded-2xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="med-dosage" class="block text-sm font-medium text-slate-700 mb-1.5">
+              ขนาด / จำนวนที่ทาน <span class="text-rose-500">*</span>
+            </label>
+            <input
+              type="text"
+              id="med-dosage"
+              required
+              placeholder="เช่น 1 เม็ด, 5 มล."
+              class="w-full px-4 py-3 text-base rounded-2xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+            />
+          </div>
+
+          <div>
+            <label for="med-period" class="block text-sm font-medium text-slate-700 mb-1.5">
+              ช่วงเวลา
+            </label>
+            <select
+              id="med-period"
+              class="w-full px-4 py-3 text-base rounded-2xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+            >
+              <option value="เช้า">🌅 เช้า</option>
+              <option value="กลางวัน">☀️ กลางวัน</option>
+              <option value="เย็น">🌇 เย็น</option>
+              <option value="ก่อนนอน">🌙 ก่อนนอน</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="med-meal" class="block text-sm font-medium text-slate-700 mb-1.5">
+              เงื่อนไขการทาน
+            </label>
+            <select
+              id="med-meal"
+              class="w-full px-4 py-3 text-base rounded-2xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+            >
+              <option value="หลังอาหาร">หลังอาหาร</option>
+              <option value="ก่อนอาหาร">ก่อนอาหาร</option>
+              <option value="พร้อมอาหาร / ไม่ระบุ">พร้อมอาหาร / ไม่ระบุ</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="med-time" class="block text-sm font-medium text-slate-700 mb-1.5">
+              เวลาที่นัดไว้ (ไม่บังคับ)
+            </label>
+            <input
+              type="time"
+              id="med-time"
+              class="w-full px-4 py-3 text-base rounded-2xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+            />
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="tap-btn w-full py-3.5 px-5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-base shadow-md shadow-teal-600/20"
+        >
+          บันทึกเพิ่มรายการยา
+        </button>
+      </form>
+    </section>
+
+    <!-- Filter Chips -->
+    <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-3 no-scrollbar">
+      <button type="button" data-filter="ทั้งหมด" class="filter-btn tap-btn shrink-0 px-4 py-2 rounded-full text-sm font-medium bg-teal-600 text-white shadow-sm">
+        ทั้งหมด
+      </button>
+      <button type="button" data-filter="เช้า" class="filter-btn tap-btn shrink-0 px-4 py-2 rounded-full text-sm font-medium bg-white text-slate-600 border border-slate-200">
+        🌅 เช้า
+      </button>
+      <button type="button" data-filter="กลางวัน" class="filter-btn tap-btn shrink-0 px-4 py-2 rounded-full text-sm font-medium bg-white text-slate-600 border border-slate-200">
+        ☀️ กลางวัน
+      </button>
+      <button type="button" data-filter="เย็น" class="filter-btn tap-btn shrink-0 px-4 py-2 rounded-full text-sm font-medium bg-white text-slate-600 border border-slate-200">
+        🌇 เย็น
+      </button>
+      <button type="button" data-filter="ก่อนนอน" class="filter-btn tap-btn shrink-0 px-4 py-2 rounded-full text-sm font-medium bg-white text-slate-600 border border-slate-200">
+        🌙 ก่อนนอน
+      </button>
+    </div>
+
+    <!-- Medication List -->
+    <section>
+      <div class="flex items-center justify-between mb-3 px-1">
+        <h2 class="text-base sm:text-lg font-semibold text-slate-800">รายการยาวันนี้</h2>
+        <span id="list-count" class="text-xs sm:text-sm text-slate-500"></span>
+      </div>
+      <div id="med-list" class="space-y-3"></div>
+    </section>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'med_tracker_items_v1';
+    let currentFilter = 'ทั้งหมด';
+
+    const periodBadgeStyle = {
+      'เช้า': 'bg-amber-100 text-amber-800 border-amber-200',
+      'กลางวัน': 'bg-sky-100 text-sky-800 border-sky-200',
+      'เย็น': 'bg-orange-100 text-orange-800 border-orange-200',
+      'ก่อนนอน': 'bg-indigo-100 text-indigo-800 border-indigo-200'
+    };
+
+    function formatThaiDate() {
+      const now = new Date();
+      return now.toLocaleDateString('th-TH', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+    }
+
+    function loadMeds() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveMeds(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function updateProgress(items) {
+      const total = items.length;
+      const done = items.filter((m) => m.takenToday).length;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+      document.getElementById('progress-text').textContent = `${done} / ${total} รายการ (${pct}%)`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function renderMeds() {
+      const items = loadMeds();
+      updateProgress(items);
+
+      const listEl = document.getElementById('med-list');
+      const countEl = document.getElementById('list-count');
+
+      const filtered = currentFilter === 'ทั้งหมด'
+        ? items
+        : items.filter((m) => m.period === currentFilter);
+
+      countEl.textContent = `แสดง ${filtered.length} รายการ`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 text-center border border-dashed border-slate-300">
+            <div class="text-3xl mb-2">🩺</div>
+            <p class="text-slate-600 font-medium">ยังไม่มีรายการยาในหมวดนี้</p>
+            <p class="text-slate-400 text-sm mt-1">เพิ่มรายการยาด้านบนเพื่อเริ่มบันทึกได้เลย</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((med) => {
+        const badgeClass = periodBadgeStyle[med.period] || 'bg-slate-100 text-slate-700 border-slate-200';
+        const checkedAttr = med.takenToday ? 'checked' : '';
+        const cardStyle = med.takenToday
+          ? 'bg-emerald-50/70 border-emerald-200/90'
+          : 'bg-white border-slate-200/80';
+        const titleStyle = med.takenToday
+          ? 'line-through text-slate-400'
+          : 'text-slate-800';
+
+        return `
+          <div class="rounded-3xl p-4 sm:p-5 border shadow-sm transition-colors ${cardStyle}">
+            <div class="flex items-start gap-3.5">
+              <input
+                type="checkbox"
+                ${checkedAttr}
+                onchange="toggleTaken('${med.id}')"
+                aria-label="ทำเครื่องหมายว่าทานยา ${escapeHtml(med.name)} แล้ว"
+                class="mt-1 w-6 h-6 rounded-lg accent-teal-600 cursor-pointer shrink-0"
+              />
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-base sm:text-lg font-semibold break-words ${titleStyle}">
+                    ${escapeHtml(med.name)}
+                  </h3>
+                  <span class="text-xs font-medium px-2.5 py-0.5 rounded-full border ${badgeClass}">
+                    ${escapeHtml(med.period)}
+                  </span>
+                </div>
+
+                <p class="text-sm text-slate-600 mt-1">
+                  ขนาด: <span class="font-medium text-slate-700">${escapeHtml(med.dosage)}</span>
+                  · <span>${escapeHtml(med.meal)}</span>
+                  ${med.time ? `· ⏰ <span class="font-medium">${escapeHtml(med.time)} น.</span>` : ''}
+                </p>
+
+                <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-100">
+                  <span class="text-xs font-medium ${med.takenToday ? 'text-emerald-700' : 'text-amber-700'}">
+                    ${med.takenToday ? '✓ ทานเรียบร้อยแล้ว' : '○ ยังไม่ได้ทาน'}
+                  </span>
+                  <button
+                    type="button"
+                    onclick="deleteMed('${med.id}')"
+                    class="text-xs text-rose-500 hover:text-rose-700 font-medium px-2 py-1 rounded-lg hover:bg-rose-50"
+                  >
+                    ลบรายการ
+                  </button>
+                </div>
+              </div>
             </div>
-            <button onclick="resetDailyStatus()" class="bg-teal-700 hover:bg-teal-800 text-xs px-3 py-2 rounded-lg transition">
-                รีเซ็ตสถานะวันนี้
-            </button>
-        </header>
+          </div>
+        `;
+      }).join('');
+    }
 
-        <!-- Form เพิ่มรายการยา -->
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 mb-6">
-            <h2 class="font-medium text-lg mb-4 text-slate-700">เพิ่มรายการยาใหม่</h2>
-            <form id="med-form" class="space-y-4">
-                <div>
-                    <label class="block text-sm text-slate-600 mb-1">ชื่อยา / วิตามิน</label>
-                    <input type="text" id="med-name" required placeholder="เช่น พาราเซตามอล, วิตามินซี" 
-                        class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
-                </div>
-                
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-sm text-slate-600 mb-1">ขนาด / ปริมาณ</label>
-                        <input type="text" id="med-dosage" required placeholder="เช่น 1 เม็ด, 500 มก." 
-                            class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
-                    </div>
-                    <div>
-                        <label class="block text-sm text-slate-600 mb-1">เวลาที่ต้องทาน</label>
-                        <select id="med-time" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white">
-                            <option value="เช้า (หลังอาหาร)">เช้า (หลังอาหาร)</option>
-                            <option value="เช้า (ก่อนอาหาร)">เช้า (ก่อนอาหาร)</option>
-                            <option value="กลางวัน">กลางวัน</option>
-                            <option value="เย็น (หลังอาหาร)">เย็น (หลังอาหาร)</option>
-                            <option value="เย็น (ก่อนอาหาร)">เย็น (ก่อนอาหาร)</option>
-                            <option value="ก่อนนอน">ก่อนนอน</option>
-                        </select>
-                    </div>
-                </div>
+    function toggleTaken(id) {
+      const items = loadMeds().map((m) =>
+        m.id === id ? { ...m, takenToday: !m.takenToday } : m
+      );
+      saveMeds(items);
+      renderMeds();
+    }
 
-                <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-medium py-2.5 rounded-xl transition shadow-sm">
-                    + บันทึกรายการยา
-                </button>
+    function deleteMed(id) {
+      const items = loadMeds().filter((m) => m.id !== id);
+      saveMeds(items);
+      renderMeds();
+    }
+
+    function resetDailyStatus() {
+      const items = loadMeds().map((m) => ({ ...m, takenToday: false }));
+      saveMeds(items);
+      renderMeds();
+    }
+
+    document.getElementById('med-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('med-name');
+      const dosageInput = document.getElementById('med-dosage');
+      const periodInput = document.getElementById('med-period');
+      const mealInput = document.getElementById('med-meal');
+      const timeInput = document.getElementById('med-time');
+
+      const name = nameInput.value.trim();
+      const dosage = dosageInput.value.trim();
+      if (!name || !dosage) return;
+
+      const newMed = {
+        id: String(Date.now()) + '-' + Math.random().toString(36).slice(2, 7),
+        name,
+        dosage,
+        period: periodInput.value,
+        meal: mealInput.value,
+        time: timeInput.value,
+        takenToday: false
+      };
+
+      const items = loadMeds();
+      items.unshift(newMed);
+      saveMeds(items);
+
+      nameInput.value = '';
+      dosageInput.value = '';
+      timeInput.value = '';
+      nameInput.focus();
+
+      renderMeds();
+    });
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach((b) => {
+          const active = b.dataset.filter === currentFilter;
+          b.className = active
+            ? 'filter-btn tap-btn shrink-0 px-4 py-2 rounded-full text-sm font-medium bg-teal-600 text-white shadow-sm'
+            : 'filter-btn tap-btn shrink-0 px-4 py-2 rounded-full text-sm font-medium bg-white text-slate-600 border border-slate-200';
+        });
+        renderMeds();
+      });
+    });
+
+    document.getElementById('current-date').textContent = formatThaiDate();
+    renderMeds();
+  </script>
+</body>
+</html>
